@@ -8,7 +8,7 @@ const PRIZE={3:"Headband",5:"Red kicks",7:"Lifting belt",9:"Crown",10:"Gold aura
 const INK="#1d1722",still=matchMedia("(prefers-reduced-motion:reduce)").matches,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>{const A=hex(a),B=hex(b);return"#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join("")};
 /* How heavy the character starts. Below a BMI of 24 it starts skinny, above it starts heavy; body can also be picked by hand. */
-const fat=m=>{const b=m.lb*703/m.inch**2;return m.body==="skinny"?.06:m.body==="heavy"?cl(.55+(b-26)*.05,.55,1):b<24?cl((b-18)/6)*.1:cl(.4+(b-24)*.065,.4,1)};
+const fat=m=>{const b=cl((+m.lb||168)*703/(+m.inch||72)**2,14,60);return m.body==="skinny"?.06:m.body==="heavy"?cl(.55+(b-26)*.05,.55,1):b<24?cl((b-18)/6)*.1:cl(.4+(b-24)*.065,.4,1)};
 const zero=()=>Object.fromEntries(GROUPS.map(g=>[g[0],0])),build=v=>GROUPS.reduce((a,[k])=>a+v[k],0)/GROUPS.length,form=v=>Math.min(10,1+Math.floor(build(v)*10+1e-6));
 let x=null;
 const E=(a,b,r,q=r,t=0)=>{const p=new Path2D();p.ellipse(a,b,r,q,t,0,7);return p},B=(a,b,w,h,r)=>{const p=new Path2D();p.roundRect(a,b,w,h,r);return p};
