@@ -8,6 +8,6 @@ Build: `python3 src/build.py .` (writes `index.html`)
 - `data.js` exercises, goals, plans, foods. `data2.js` equipment and the exercises it unlocks
 - `figs.js` animated exercise figures
 - `app.js` main logic. `gear.js` equipment, week, quests. `body.js` weight log, photos, food search
-- When anything changes, raise the cache number in `sw.js` (`shred-5` to `shred-6`), so phones update at once
+- When anything changes, raise the cache number in `sw.js` (for example `shred-6` to `shred-7`), so phones update at once
 
 `main` goes live straight away. Work in progress goes on the `agent` branch and is checked before it is merged.
