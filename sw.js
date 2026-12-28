@@ -1,5 +1,5 @@
 /* Always asks the server for the newest copy; the saved copy is only for offline */
-const C="shred-3",F=["./","index.html","geist.woff2","manifest.webmanifest","icon-180.png","icon-192.png"];
+const C="shred-4",F=["./","index.html","geist.woff2","manifest.webmanifest","icon-180.png","icon-192.png"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:"reload"})))))});
 self.addEventListener("activate",e=>e.waitUntil((async()=>{const old=(await caches.keys()).filter(x=>x!==C);await Promise.all(old.map(x=>caches.delete(x)));await self.clients.claim();
  /* An update just landed: refresh any open copy so it shows straight away */
