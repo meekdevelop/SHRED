@@ -21,9 +21,9 @@ function meTap(b){const {me:a,k,i}=b.dataset;if(a==="poke"){HERO.cheer(1100);ton
  render();if(a==="save"||a==="cancel")$("#mecard")?.scrollIntoView({block:"start",behavior:calm()?"auto":"smooth"});if(a!=="cancel"&&a!=="then")HERO.cheer(a==="save"?1800:500)}
 document.addEventListener("input",e=>{if(e.target.id==="me-n"&&meD)meD.name=e.target.value});
 /* Logging a set brings the character up for a moment, so the growth is seen as it happens */
-let meT=0,meOn=false;
-function meUpdate(){const was=meV;meV=meStats();if(!meOn){meOn=true;HERO.seed(meV);return}
+let meT=0,meOn=false,mePal=null;
+function meUpdate(){const cs=getComputedStyle(document.documentElement),h6=(n,f)=>{const v=cs.getPropertyValue(n).trim();return /^#[0-9a-f]{6}$/i.test(v)?v:/^#[0-9a-f]{3}$/i.test(v)?"#"+[...v.slice(1)].map(c=>c+c).join(""):f};mePal={bg:h6("--card","#111111"),ink:h6("--ink","#f4f4f4"),acc:h6("--red","#ec964e"),ok:h6("--ok","#77dd8a")};const was=meV;meV=meStats();if(!meOn){meOn=true;HERO.seed(meV);return}
  if(!S.me||view!=="train"||!(HERO.build(meV)>HERO.build(was)))return;let p=$("#mepop");if(!p){p=document.createElement("div");p.id="mepop";p.setAttribute("aria-hidden","true");p.innerHTML="<canvas></canvas>";document.body.append(p);if(!calm())p.animate([{opacity:0,transform:"scale(.4)"},{opacity:1,transform:"none"}],{duration:380,easing:SPR})}
  clearTimeout(meT);meT=setTimeout(()=>{if(calm())return p.remove();p.animate([{opacity:1,transform:"none"},{opacity:0,transform:"scale(.6)"}],{duration:220,fill:"forwards"}).onfinish=()=>p.remove()},2300)}
-function meFrame(t){const pop=$("#mepop canvas"),c=pop||$("#hero");if(c){const r=c.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight){const q=!pop&&(meEdit||meThen||!S.me);HERO.tick(c,meEdit?meD:meLook(),q&&!(meEdit&&S.me)?HERO.zero():meV,t,{quiet:q,grow:()=>tone(660,.12,.12),form:n=>{chime(true);toast(`Form ${n} unlocked${HERO.PRIZE[n]?": "+HERO.PRIZE[n]:""}`)}})}}requestAnimationFrame(meFrame)}
+function meFrame(t){const pop=$("#mepop canvas"),c=pop||$("#hero");if(c){const r=c.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight){const q=!pop&&(meEdit||meThen||!S.me);HERO.tick(c,meEdit?meD:meLook(),q&&!(meEdit&&S.me)?HERO.zero():meV,t,{quiet:q,pal:mePal,grow:()=>tone(660,.12,.12),form:n=>{chime(true);toast(`Form ${n} unlocked${HERO.PRIZE[n]?": "+HERO.PRIZE[n]:""}`)}})}}requestAnimationFrame(meFrame)}
 requestAnimationFrame(meFrame);

@@ -84,18 +84,22 @@ function head(m,c,F,sh,bd,t,o){
  x.restore()}
 /* ---------- Motion: springs, so growth overshoots and settles like jelly ---------- */
 let cur=null,vel={},want=null,last=0,poke=0,pv=0,flexT=0,flex=0,joyT=0,joy=0,pump={},bits=[],tags=[],ring=0,shown=0;
-const toss=(w,h,n)=>{if(still)return;const C=["#ffffff","#ffd34d","#ff6b6b","#1d1722"];for(let i=0;i<n;i++){const a=-Math.PI*Math.random(),s=.12+Math.random()*.34;bits.push({x:w/2+(Math.random()-.5)*w*.3,y:h*.55,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:Math.random()*6,w:(Math.random()-.5)*.02,s:5+Math.random()*7,l:900+Math.random()*700,k:i%3,c:C[i%4]})}};
+const toss=(w,h,n,L)=>{if(still)return;const C=L?[L.ink,L.acc,L.ok,L.ink]:["#ffffff","#ffd34d","#ff6b6b","#1d1722"];for(let i=0;i<n;i++){const a=-Math.PI*Math.random(),s=.12+Math.random()*.34;bits.push({x:w/2+(Math.random()-.5)*w*.3,y:h*.55,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:Math.random()*6,w:(Math.random()-.5)*.02,s:5+Math.random()*7,l:900+Math.random()*700,k:i%3,c:C[i%4]})}};
 function cheer(ms=1500){const n=performance.now();flexT=n+ms;joyT=n+ms;pv=-.011}
 /* Call every frame. m: look and starting numbers. v: progress, 0 to 1 each. Growth is spotted here and celebrated. */
 function tick(cv,m,v,t,on={}){
  const dt=Math.min(40,t-last||16);last=t;const r=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}x=cv.getContext("2d");x.setTransform(r,0,0,r,0,0);
  if(!cur)cur={...v};if(!want){want={...v};shown=form(v)}
- const up=on.quiet?[]:GROUPS.filter(([k])=>v[k]>want[k]+1e-6);if(up.length){cheer(1700);for(const [k]of up)pump[k]=1;toss(w,h,14);tags=up.slice(0,3).map(([k,n],i)=>({s:`${n} +${((v[k]-want[k])*100).toFixed(1)}%`,l:1700+i*120,y:h*.66+i*25}));on.grow?.(up)}
- const fm=form(v);if(!on.quiet&&fm>shown){ring=1;toss(w,h,70);cheer(2600);on.form?.(fm)}if(!on.quiet){shown=fm;want={...v}}
+ const up=on.quiet?[]:GROUPS.filter(([k])=>v[k]>want[k]+1e-6);if(up.length){cheer(1700);for(const [k]of up)pump[k]=1;toss(w,h,14,on.pal);tags=up.slice(0,3).map(([k,n],i)=>({s:`${n} +${((v[k]-want[k])*100).toFixed(1)}%`,l:1700+i*120,y:h*.66+i*25}));on.grow?.(up)}
+ const fm=form(v);if(!on.quiet&&fm>shown){ring=1;toss(w,h,70,on.pal);cheer(2600);on.form?.(fm)}if(!on.quiet){shown=fm;want={...v}}
  for(const [k]of GROUPS){if(still){cur[k]=v[k];continue}for(let i=0;i<2;i++){const d=dt/2000;vel[k]=(vel[k]||0)+((v[k]-cur[k])*130-(vel[k]||0)*11)*d;cur[k]+=vel[k]*d}pump[k]=(pump[k]||0)*Math.exp(-dt/520)}
  for(let i=0;i<2;i++){pv+=(-poke*.00042-pv*.013)*dt/2;poke+=pv*dt/2}if(still)poke=0;flex+=((t<flexT?1:0)-flex)*(still?1:1-Math.exp(-dt/85));joy+=((t<joyT?1:0)-joy)*(1-Math.exp(-dt/90));ring=Math.max(0,ring-dt/900);
- const bg=FIELD[fm-1],k=h/480,cx=w/2;x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle="#ffffff24";x.save();x.translate(cx,h*.52);if(!still)x.rotate(t/9000);for(let i=0;i<10;i++){x.rotate(Math.PI/5);x.fill(new Path2D("M0 0L-70 -900L70 -900Z"))}x.restore();
- x.fillStyle=mix(bg,"#1d1722",.26);x.fill(E(cx,h*1.06,Math.max(w*.62,h*.7),h*.2));if(ring){x.strokeStyle="#ffffff";x.lineWidth=26*ring;x.stroke(E(cx,h*.5,(1-ring)*w*.75,(1-ring)*w*.75))}
+ const k=h/480,cx=w/2,L=on.pal;
+ if(L){/* in the app: its own theme colours, one soft spotlight and a thin accent ring for progress to the next form */
+  x.fillStyle=L.bg;x.fillRect(0,0,w,h);const R=Math.min(w/2-14,h*.455),b=build(cur)*10,to=b>=9.995?1:cl(b-Math.floor(b+1e-6));x.fillStyle=mix(L.bg,L.ink,.13);x.fill(E(cx,h*.5,R));x.fillStyle=mix(L.bg,L.ink,.2);x.fill(E(cx,h*.5,R*.8));
+  x.lineCap="round";x.lineWidth=4;x.strokeStyle=mix(L.bg,L.ink,.2);x.stroke(E(cx,h*.5,R));if(!on.quiet&&to>.005){x.strokeStyle=L.acc;x.beginPath();x.arc(cx,h*.5,R,-Math.PI/2,-Math.PI/2+to*2*Math.PI);x.stroke()}
+ }else{const bg=FIELD[fm-1];x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle="#ffffff24";x.save();x.translate(cx,h*.52);if(!still)x.rotate(t/9000);for(let i=0;i<10;i++){x.rotate(Math.PI/5);x.fill(new Path2D("M0 0L-70 -900L70 -900Z"))}x.restore();x.fillStyle=mix(bg,"#1d1722",.26);x.fill(E(cx,h*1.06,Math.max(w*.62,h*.7),h*.2))}
+ if(ring){x.strokeStyle=L?L.acc:"#ffffff";x.lineWidth=26*ring;x.stroke(E(cx,h*.5,(1-ring)*w*.75,(1-ring)*w*.75))}
  if(fm>=10){for(let i=0;i<14;i++){const u=((still?0:t/2600)+i*.37)%1;x.globalAlpha=Math.sin(u*3.14);x.fillStyle="#fff6c9";x.fill(star(cx+((i*71%220)-110)*k,h*(.95-u*.8),(9-u*5)*k*1.2,4,.35))}x.globalAlpha=1}
  x.fillStyle="#1d172240";x.fill(E(cx,h-29*k,(62+20*cur.le+22*fat(m))*k,10*k));x.save();x.translate(cx,h-30*k);x.scale(k*(1-poke*.05),k*(1+poke*.05));x.translate(0,-400);body(m,cur,fat(m),t,{pump,flex,joy,form:fm});x.restore();
  bits=bits.filter(b=>(b.l-=dt)>0);for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=.0007*dt;b.r+=b.w*dt;x.save();x.globalAlpha=cl(b.l/300);x.translate(b.x,b.y);x.rotate(b.r);x.fillStyle=b.c;b.k===2?x.fill(star(0,0,b.s)):b.k?x.fill(E(0,0,b.s*.5)):x.fillRect(-b.s/2,-b.s/4,b.s,b.s/2);x.restore()}
